@@ -117,6 +117,8 @@ def main(smoke=False):
     for seed in seeds:
         for model_name in models.MODELS:
             model = models.fit(model_name, X[train], y[train], X[val], y[val], seed)
+            if model_name == "random_forest":
+                model.n_jobs = 1  # parallel tree sums differ in the last decimal, which flips ties inside SimBA
             threshold = models.threshold(y[val], models.score(model, X[val]))
             attack_rows = test[y[test] == 1]
             caught = attack_rows[models.score(model, X[attack_rows]) > threshold]

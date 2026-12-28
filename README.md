@@ -60,6 +60,8 @@ Full tables are in [results/attack.md](results/attack.md), and the features each
 
 **What the gap shows:** for the tree models, letting an attacker change every feature overstates the weakness compared with changing only what a sender controls. A padding and delay attack that recalculates the dependent features moves the tree models very little. Logistic regression is evaded under every attacker given enough budget.
 
+**What drives the XGBoost difference between the two feature lists:** mostly the initial window size, which a sender can set and Zaro's list keeps fixed ([results/ablation.md](results/ablation.md)). This shows the model relies on it, not that an attack stays functional after changing it.
+
 **What it does not show:** that any model is robust. SimBA only tries the two ends of each feature's range, so it can step over a tree's split points, and it may be a weak attack on random forest even with every feature free. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
 
 ## Limits

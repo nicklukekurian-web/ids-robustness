@@ -21,9 +21,9 @@ Made by `python src/attack.py`. Share of detected test attack flows that stop ra
 | logreg | this project's table | 0.2 | 0.7878 [0.6867, 0.8700] | 0.7844 to 0.7941 |
 | logreg | this project's table | 0.5 | 0.8610 [0.7799, 0.9290] | 0.8577 to 0.8664 |
 | random_forest | all features free | 0.05 | 0.0232 [0.0035, 0.0550] | 0.0074 to 0.0542 |
-| random_forest | all features free | 0.1 | 0.0531 [0.0253, 0.0877] | 0.0217 to 0.1072 |
-| random_forest | all features free | 0.2 | 0.1491 [0.0899, 0.2191] | 0.0848 to 0.1916 |
-| random_forest | all features free | 0.5 | 0.2421 [0.1642, 0.3262] | 0.2214 to 0.2709 |
+| random_forest | all features free | 0.1 | 0.0530 [0.0252, 0.0877] | 0.0217 to 0.1072 |
+| random_forest | all features free | 0.2 | 0.1491 [0.0900, 0.2193] | 0.0851 to 0.1916 |
+| random_forest | all features free | 0.5 | 0.2415 [0.1639, 0.3253] | 0.2187 to 0.2709 |
 | random_forest | Zaro list | 0.05 | 0.0040 [0.0009, 0.0085] | 0.0031 to 0.0046 |
 | random_forest | Zaro list | 0.1 | 0.0111 [0.0020, 0.0237] | 0.0050 to 0.0221 |
 | random_forest | Zaro list | 0.2 | 0.0213 [0.0027, 0.0526] | 0.0058 to 0.0515 |

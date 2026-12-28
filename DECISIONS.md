@@ -29,3 +29,4 @@
 | 2026-12-28 | Attack only detected test attack flows, at most 300 per label, 3 seeds | Measures evasion, not missed detections; keeps big classes from dominating | All flows |
 | 2026-12-28 | Own table lets the attacker set the initial window size; Zaro's list does not | A sender can set it | Treating it as fixed |
 | 2026-12-28 | Packet attack pads and delays uniformly | Features can be recalculated from flow aggregates | Extra packets; per-packet edits |
+| 2026-12-28 | Score random forest on one thread inside the attack | Parallel sums flipped ties in SimBA, so runs differed slightly | Rounding scores |
