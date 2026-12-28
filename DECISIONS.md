@@ -16,3 +16,7 @@
 | 2026-12-28 | Drop feature vectors seen as both benign and attack, 2,678 rows | No model can get them right | Keeping one side |
 | 2026-12-28 | Keep the earliest of each duplicate feature vector, 379,207 rows removed | Same flow must not be on both sides of a split | Deduplicating after the split |
 | 2026-12-28 | Split 60/20/20 by time inside each (day, label); purge flows running across a boundary | Each part is later traffic than the one before, with every label present | Random blocks; fixed-width gap |
+| 2026-12-28 | Alert threshold at 1% false positive rate, set on validation | Same operating point for every model and for the attack later | A 0.5 cutoff; maximizing F1 |
+| 2026-12-28 | Small config grid per model, chosen by validation PR-AUC | Test set stays out of tuning | Larger search |
+| 2026-12-28 | No class weighting or resampling | Threshold is set from the false positive rate | Weighting; oversampling |
+| 2026-12-28 | Report FPR at 95% detection from the scored set's own curve | A validation threshold does not hold 95% detection on a held-out day | Validation threshold under that column name |

@@ -2,7 +2,7 @@
 
 How much does a flow-based ML intrusion detector lose (a) under leakage-safe splits instead of a random split, and (b) under evasion limited to features an attacker can actually change?
 
-Status: data audit done (see [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb) and [DECISIONS.md](DECISIONS.md)). No model results yet.
+Status: audit and first baselines done (see [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb) and [DECISIONS.md](DECISIONS.md)). First results are point estimates without intervals yet: [results/baselines.md](results/baselines.md), [per attack label](results/baselines_per_class.md).
 
 ## Data
 
