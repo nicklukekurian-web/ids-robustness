@@ -1,0 +1,18 @@
+# Decisions
+
+| Date | Picked | Why | Rejected |
+|---|---|---|---|
+| 2026-12-28 | 2022 improved CIC-IDS2017 | Fixes documented flow and label errors | Original (UNB); 2021 correction, which is superseded |
+| 2026-12-28 | Time-block split as headline, day-held-out as secondary | Headline measures known attacks in new traffic | Random split (leaks); day-held-out as headline |
+| 2026-12-28 | HopSkipJump free vs masked, plus padding/delay attack | Isolates mutability, then tests a realistic attacker | Mask only; edit-based only |
+| 2026-12-28 | Audit notebook, later steps as scripts | Fresh clone runs top to bottom | Notebooks throughout |
+| 2026-12-28 | Python 3.12 | System Python is 3.14, newer than some libraries may support (not tested) | System Python |
+| 2026-12-28 | Drop id, Flow ID, both IPs, source port, timestamp, Attempted Category | Identify the flow or give away the label | Keeping them |
+| 2026-12-28 | Drop destination port | Nearly every attack label except port scans sits on a single port | Keeping it |
+| 2026-12-28 | Drop "Attempted" flows, 11,979 rows | Authors say not a separate label; neither clean benign nor successful attack | Relabel as benign |
+| 2026-12-28 | Drop DoS Hulk, 158,468 rows | Authors advise against using it as malicious: the attack was misimplemented | Keep as attack; relabel as benign |
+| 2026-12-28 | Drop 5 rows with infinite rates | Too few to matter | Imputing |
+| 2026-12-28 | Drop Fwd and Bwd Header Length | Negative values in 593 rows | Dropping the rows, which include 3 of 11 Heartbleed flows |
+| 2026-12-28 | Drop feature vectors seen as both benign and attack, 2,678 rows | No model can get them right | Keeping one side |
+| 2026-12-28 | Keep the earliest of each duplicate feature vector, 379,207 rows removed | Same flow must not be on both sides of a split | Deduplicating after the split |
+| 2026-12-28 | Split 60/20/20 by time inside each (day, label); purge flows running across a boundary | Each part is later traffic than the one before, with every label present | Random blocks; fixed-width gap |

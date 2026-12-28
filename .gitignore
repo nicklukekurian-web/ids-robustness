@@ -1,0 +1,12 @@
+# data is never committed
+data/*
+!data/README.md
+*.csv
+*.parquet
+*.zip
+*.pcap
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
