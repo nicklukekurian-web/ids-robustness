@@ -16,10 +16,10 @@ import models
 SEED = 0
 
 
-def random_split(df):
+def random_split(df, seed=SEED):
     idx = np.arange(len(df))
-    train, rest = train_test_split(idx, train_size=0.6, stratify=df["y"], random_state=SEED)
-    val, test = train_test_split(rest, train_size=0.5, stratify=df["y"].iloc[rest], random_state=SEED)
+    train, rest = train_test_split(idx, train_size=0.6, stratify=df["y"], random_state=seed)
+    val, test = train_test_split(rest, train_size=0.5, stratify=df["y"].iloc[rest], random_state=seed)
     split = np.full(len(df), "test", dtype=object)
     split[train], split[val] = "train", "val"
     return pd.Series(split, index=df.index)

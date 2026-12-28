@@ -20,3 +20,7 @@
 | 2026-12-28 | Small config grid per model, chosen by validation PR-AUC | Test set stays out of tuning | Larger search |
 | 2026-12-28 | No class weighting or resampling | Threshold is set from the false positive rate | Weighting; oversampling |
 | 2026-12-28 | Report FPR at 95% detection from the scored set's own curve | A validation threshold does not hold 95% detection on a held-out day | Validation threshold under that column name |
+| 2026-12-28 | Bootstrap one-minute capture blocks, resampled within each day, 1,000 times | Flows in the same minute are correlated | Resampling single flows |
+| 2026-12-28 | 5 seeds; logistic regression and XGBoost run once on fixed splits | They have no randomness there | Adding subsampling just to create variation |
+| 2026-12-28 | Shuffle training labels only, first config, random and time splits | Tests whether real test labels can be predicted without real training labels | Shuffling test labels too |
+| 2026-12-28 | 50 control seeds for logistic regression, added after 5 gave a wide spread | Needed to tell a leak from luck | Reporting 5 seeds only |
