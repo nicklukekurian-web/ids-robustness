@@ -33,3 +33,4 @@
 | 2026-12-28 | One round of adversarial training, static copies of training attack flows, settings fixed in advance | Simple, works for all three models, no tuning on test | Iterative retraining; tuning the mix on validation |
 | 2026-12-28 | Craft defense examples under own table and random packet edits | Matches the attacker the project argues for | All-features examples |
 | 2026-12-28 | Compare defense on share still alerted, same flows for both versions | Detected sets differ between models, so evasion among detected is not paired | Evasion rate among detected flows |
+| 2026-12-28 | Add an unchanged-copies control, after seeing the first defense results | Extra attack rows alone can change a model | Crediting the whole change to adversarial examples |

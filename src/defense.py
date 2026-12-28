@@ -164,7 +164,7 @@ def write(clean, attacked, curves, sizes):
         f"mutability table and padding and delay, {len(SEEDS)} seeds, 95% bootstrap intervals over one-minute blocks. "
         "`copies only` adds the same training flows again without changing them. A stronger or adaptive attacker may do better "
         "than any attack here.\n\n## Clean test traffic\n\n" + baselines.markdown(clean)
-        + "\n## Share of test attack flows still alerted\n\nSame flows for both versions. SimBA queries the model "
+        + "\n## Share of test attack flows still alerted\n\nSame flows for all three versions. SimBA queries the model "
         "it is attacking, so the defended model is attacked directly, not with examples made for the old one.\n\n"
         + baselines.markdown(attacked) + "\n## Training set\n\n" + baselines.markdown(sizes))
     plot(curves)

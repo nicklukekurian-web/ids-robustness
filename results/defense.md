@@ -18,7 +18,7 @@ Made by `python src/defense.py`. One round, examples crafted under this project'
 
 ## Share of test attack flows still alerted
 
-Same flows for both versions. SimBA queries the model it is attacking, so the defended model is attacked directly, not with examples made for the old one.
+Same flows for all three versions. SimBA queries the model it is attacking, so the defended model is attacked directly, not with examples made for the old one.
 
 | model | attacker | epsilon | undefended | copies only | defended | defended minus undefended | defended minus copies only |
 |---|---|---|---|---|---|---|---|

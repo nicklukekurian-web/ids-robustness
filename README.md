@@ -61,7 +61,7 @@ Full tables are in [results/attack.md](results/attack.md), and the features each
 
 ![Share of attack flows still alerted, before and after adversarial training](results/defense.png)
 
-One round of adversarial training under this project's feature table ([results/defense.md](results/defense.md)). XGBoost gained against the attackers it was trained for: at epsilon 0.5 the share of attack flows still alerted rose from 73.1% to 95.1%. It did not reliably gain against an attacker free to change every feature. Logistic regression stopped being fooled by padding and delay but got worse under SimBA at several budgets. Clean PR-AUC and recall showed no measurable drop.
+One round of adversarial training under this project's feature table ([results/defense.md](results/defense.md)). XGBoost gained against the attackers it was trained for: at epsilon 0.5 the share of attack flows still alerted rose from 73.1% to 95.1%, while adding the same flows unchanged gave 73.9%. Against padding and delay, unchanged copies alone already rose from 87.3% to 95.2% (defended: 99.8%). It did not reliably gain against an attacker free to change every feature. Logistic regression stopped being fooled by padding and delay but got worse under SimBA at several budgets. Clean PR-AUC and recall showed no measurable drop.
 
 This does not make any model robust. A stronger or adaptive attacker may do better than the attacks tried here.
 
