@@ -30,3 +30,6 @@
 | 2026-12-28 | Own table lets the attacker set the initial window size; Zaro's list does not | A sender can set it | Treating it as fixed |
 | 2026-12-28 | Packet attack pads and delays uniformly | Features can be recalculated from flow aggregates | Extra packets; per-packet edits |
 | 2026-12-28 | Score random forest on one thread inside the attack | Parallel sums flipped ties in SimBA, so runs differed slightly | Rounding scores |
+| 2026-12-28 | One round of adversarial training, static copies of training attack flows, settings fixed in advance | Simple, works for all three models, no tuning on test | Iterative retraining; tuning the mix on validation |
+| 2026-12-28 | Craft defense examples under own table and random packet edits | Matches the attacker the project argues for | All-features examples |
+| 2026-12-28 | Compare defense on share still alerted, same flows for both versions | Detected sets differ between models, so evasion among detected is not paired | Evasion rate among detected flows |

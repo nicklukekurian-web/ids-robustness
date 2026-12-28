@@ -2,28 +2,21 @@
 
 How much does a flow-based ML intrusion detector lose (a) under leakage-safe splits instead of a random split, and (b) under evasion limited to features an attacker can actually change?
 
-Status: audit and first baselines done (see [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb) and [DECISIONS.md](DECISIONS.md)). Phase 3 controls and the Phase 4 evasion attacks are done. No defense yet. Point estimates from the first run: [results/baselines.md](results/baselines.md), [per attack label](results/baselines_per_class.md).
+Read the [report](writeup/report.md). Choices and rejected options are in [DECISIONS.md](DECISIONS.md), and the data audit is in [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb).
 
 ## Data
 
 The 2022 improved release of CIC-IDS2017 (Engelen et al., KU Leuven DistriNet), chosen because the original has documented flow-construction and labelling errors. See [data/README.md](data/README.md).
 
-## Setup
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/) and, on macOS, `brew install libomp`. Download the data as described in [data/README.md](data/README.md), then:
 
 ```bash
-uv venv --python 3.12
-uv pip install -r requirements.txt
+./run_all.sh
 ```
 
-On macOS, XGBoost also needs `brew install libomp`.
-
-After downloading the data:
-
-```bash
-.venv/bin/python src/data.py
-```
-
-This writes [results/row_counts.md](results/row_counts.md): 2,099,976 flows across five capture days.
+It rebuilds every table and chart in `results/`.
 
 <!-- results -->
 ## Results
@@ -63,6 +56,14 @@ Full tables are in [results/attack.md](results/attack.md), and the features each
 **What drives the XGBoost difference between the two feature lists:** mostly the initial window size, which a sender can set and Zaro's list keeps fixed ([results/ablation.md](results/ablation.md)). This shows the model relies on it, not that an attack stays functional after changing it.
 
 **What it does not show:** that any model is robust. SimBA only tries the two ends of each feature's range, so it can step over a tree's split points, and it may be a weak attack on random forest even with every feature free. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
+
+## Defense
+
+![Share of attack flows still alerted, before and after adversarial training](results/defense.png)
+
+One round of adversarial training under this project's feature table ([results/defense.md](results/defense.md)). XGBoost gained against the attackers it was trained for: at epsilon 0.5 the share of attack flows still alerted rose from 73.1% to 95.1%. It did not reliably gain against an attacker free to change every feature. Logistic regression stopped being fooled by padding and delay but got worse under SimBA at several budgets. Clean PR-AUC and recall showed no measurable drop.
+
+This does not make any model robust. A stronger or adaptive attacker may do better than the attacks tried here.
 
 ## Limits
 

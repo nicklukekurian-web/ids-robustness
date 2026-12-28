@@ -30,9 +30,9 @@ DELAYS = [0, 1e3, 1e4, 1e5, 1e6]            # microseconds before each later for
 N_BOOT = 1000
 
 
-def pick(labels, detected, rng):
-    """Up to PER_LABEL detected flows of each attack label."""
-    chosen = [rng.permutation(detected[labels[detected] == k])[:PER_LABEL] for k in np.unique(labels[detected])]
+def pick(labels, rows, rng, per_label=PER_LABEL):
+    """Up to per_label of the given flows from each attack label."""
+    chosen = [rng.permutation(rows[labels[rows] == k])[:per_label] for k in np.unique(labels[rows])]
     return np.sort(np.concatenate(chosen))
 
 
