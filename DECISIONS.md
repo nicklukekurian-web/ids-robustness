@@ -24,3 +24,8 @@
 | 2026-12-28 | 5 seeds; logistic regression and XGBoost run once on fixed splits | They have no randomness there | Adding subsampling just to create variation |
 | 2026-12-28 | Shuffle training labels only, first config, random and time splits | Tests whether real test labels can be predicted without real training labels | Shuffling test labels too |
 | 2026-12-28 | 50 control seeds for logistic regression, added after 5 gave a wide spread | Needed to tell a leak from luck | Reporting 5 seeds only |
+| 2026-12-28 | SimBA for free, Zaro-list and own-table attackers (replaces HopSkipJump) | Reproduces the paper's method; all three share one budget axis | HopSkipJump free vs masked |
+| 2026-12-28 | Reproduce Zaro (arXiv 2611.00713) under the time split | Same corrected data and models; query-only attack | Apruzzese (survey, no attack); Vitorino (body not read) |
+| 2026-12-28 | Attack only detected test attack flows, at most 300 per label, 3 seeds | Measures evasion, not missed detections; keeps big classes from dominating | All flows |
+| 2026-12-28 | Own table lets the attacker set the initial window size; Zaro's list does not | A sender can set it | Treating it as fixed |
+| 2026-12-28 | Packet attack pads and delays uniformly | Features can be recalculated from flow aggregates | Extra packets; per-packet edits |

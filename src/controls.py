@@ -69,6 +69,26 @@ def interval(values):
     return np.percentile(values, [2.5, 97.5], axis=0)
 
 
+def block_draws(df, n_boot, seed=0):
+    """(block id of each row, how often each block is drawn in each resample).
+
+    Blocks are one minute of capture, resampled within each day.
+    """
+    block = df.groupby(["day", df["start"].dt.floor("min")]).ngroup().to_numpy()
+    days = df.groupby(block)["day"].first().to_numpy()
+    rng = np.random.default_rng(seed)
+
+    def draws():
+        for _ in range(n_boot):
+            counts = np.zeros(len(days))
+            for day in np.unique(days):
+                ids = np.flatnonzero(days == day)
+                counts[ids] = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids))
+            yield counts
+
+    return block, draws()
+
+
 def shuffled_label_control(X, y, splits):
     rows = []
     for split_name in ("random", "time"):
@@ -130,16 +150,9 @@ def main():
                 runs[split_name, name].append(Scored(test, y[test], models.score(model, X[test]), t))
                 print(f"fitted {split_name} {name} seed {seed}", flush=True)
 
-    # Blocks are one minute of capture. Resample them within each day; the same draw serves every run.
-    block = df.groupby(["day", df["start"].dt.floor("min")]).ngroup().to_numpy()
-    days = df.groupby(block)["day"].first().to_numpy()
-    rng = np.random.default_rng(0)
+    block, draws = block_draws(df, N_BOOT)
     boot = {key: np.empty((N_BOOT, len(METRICS))) for key in runs}
-    for b in range(N_BOOT):
-        counts = np.zeros(len(days))
-        for day in np.unique(days):
-            ids = np.flatnonzero(days == day)
-            counts[ids] = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids))
+    for b, counts in enumerate(draws):
         for key, scored in runs.items():
             boot[key][b] = np.mean([r.metrics(counts[block[r.row]]) for r in scored], axis=0)
         if b % 100 == 0:

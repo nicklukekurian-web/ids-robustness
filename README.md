@@ -2,7 +2,7 @@
 
 How much does a flow-based ML intrusion detector lose (a) under leakage-safe splits instead of a random split, and (b) under evasion limited to features an attacker can actually change?
 
-Status: audit and first baselines done (see [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb) and [DECISIONS.md](DECISIONS.md)). Phase 3 controls are done. Point estimates from the first run: [results/baselines.md](results/baselines.md), [per attack label](results/baselines_per_class.md).
+Status: audit and first baselines done (see [notebooks/01_audit.ipynb](notebooks/01_audit.ipynb) and [DECISIONS.md](DECISIONS.md)). Phase 3 controls and the Phase 4 evasion attacks are done. No defense yet. Point estimates from the first run: [results/baselines.md](results/baselines.md), [per attack label](results/baselines_per_class.md).
 
 ## Data
 
@@ -51,6 +51,16 @@ This writes [results/row_counts.md](results/row_counts.md): 2,099,976 flows acro
 | held_out_wednesday | random_forest | 0.9484 [0.9178, 0.9631] | 0.9652 [0.9527, 0.9786] | 0.0084 [0.0077, 0.0091] |
 | held_out_wednesday | xgboost | 0.8945 [0.8087, 0.9308] | 0.7975 [0.7100, 0.8527] | 0.0085 [0.0077, 0.0093] |
 <!-- /results -->
+
+## Evasion
+
+![Share of detected attack flows that evade each model](results/evasion.png)
+
+Full tables are in [results/attack.md](results/attack.md), and the features each attacker may change are in [results/mutability.md](results/mutability.md). The attack method (SimBA) and one feature list follow [Zaro, arXiv 2611.00713](https://arxiv.org/abs/2611.00713), a preprint, run here under a time split. The match with its numbers is approximate, not exact.
+
+**What the gap shows:** for the tree models, letting an attacker change every feature overstates the weakness compared with changing only what a sender controls. A padding and delay attack that recalculates the dependent features moves the tree models very little. Logistic regression is evaded under every attacker given enough budget.
+
+**What it does not show:** that any model is robust. SimBA only tries the two ends of each feature's range, so it can step over a tree's split points, and it may be a weak attack on random forest even with every feature free. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
 
 ## Limits
 
