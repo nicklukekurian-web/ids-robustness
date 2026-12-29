@@ -110,6 +110,7 @@ All rows with intervals are in [defense.md](../results/defense.md).
 - **These are changes to flow features, not to packets.** I did not rebuild traffic, check that attacks still work after editing, or check how the server would react.
 - **The packet attack is narrow.** It pads and delays evenly and adds no packets. Maximum flow inter-arrival time is approximated, and minimum, standard deviation, subflow, bulk, active and idle features are left unchanged.
 - **The defense comparison is one round with one setting**, and the unchanged-copies control was added after the first results.
+- **The test set was used more than once.** I planned to score it a single time, but it was scored again at each stage (baselines, controls, attacks, defense). Model settings and thresholds were picked on validation data only. The choice of later experiments was not blind to earlier test results: the feature ablation and the unchanged-copies control were both added after seeing them.
 - **The testbed is one lab network from 2017.** Shortcuts in how its attacks were generated would not be caught by the shuffled-label control.
 - **DoS Hulk and destination port are excluded**, so results are not directly comparable with work that keeps them.
 - **The match with Zaro is approximate.** Some settings are not stated in the preprint.
