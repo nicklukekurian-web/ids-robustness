@@ -34,3 +34,5 @@
 | 2026-12-28 | Craft defense examples under own table and random packet edits | Matches the attacker the project argues for | All-features examples |
 | 2026-12-28 | Compare defense on share still alerted, same flows for both versions | Detected sets differ between models, so evasion among detected is not paired | Evasion rate among detected flows |
 | 2026-12-28 | Add an unchanged-copies control, after seeing the first defense results | Extra attack rows alone can change a model | Crediting the whole change to adversarial examples |
+| 2026-12-29 | Rename attack.py to evasion.py | Too close to attacks.py | Renaming attacks.py |
+| 2026-12-29 | README shows PR-AUC per split only | The full table buried the held-out result | All metrics in README |

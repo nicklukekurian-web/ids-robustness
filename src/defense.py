@@ -20,7 +20,7 @@ import attacks
 import baselines
 import data
 import models
-from attack import DELAYS, EPSILONS, N_BOOT, PADDING, SEEDS, pick, resampled, setup
+from evasion import DELAYS, EPSILONS, N_BOOT, PADDING, SEEDS, pick, resampled, setup
 from controls import METRICS, Scored, block_draws
 
 matplotlib.use("Agg")

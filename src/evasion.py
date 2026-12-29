@@ -1,7 +1,7 @@
 """Step 4: evasion of the time-split models.
 
-python src/attack.py           full run, writes results/attack.md and results/evasion.png
-python src/attack.py --smoke   a few flows, one seed, writes nothing
+python src/evasion.py           full run, writes results/attack.md and results/evasion.png
+python src/evasion.py --smoke   a few flows, one seed, writes nothing
 
 SimBA with three feature sets (all free, Zaro 2026's list, this project's table), then a
 padding and delay attack that recalculates the dependent features.
@@ -96,7 +96,7 @@ def ablation():
         out.append({"features free": name, "epsilon": str(eps), "evaded": f"{np.mean(point):.4f} [{low:.4f}, {high:.4f}]",
                     "minus Zaro list": f"{np.mean(point) - np.mean(base_point):+.4f} [{d_low:+.4f}, {d_high:+.4f}]"})
     (data.ROOT / "results" / "ablation.md").write_text(
-        "# Which features weaken XGBoost?\n\nMade by `python src/attack.py --ablation`. SimBA on XGBoost, same flows, "
+        "# Which features weaken XGBoost?\n\nMade by `python src/evasion.py --ablation`. SimBA on XGBoost, same flows, "
         f"{len(SEEDS)} seeds, 95% bootstrap intervals over one-minute blocks. The table frees {len(extra)} features "
         "that Zaro's list does not.\n\n" + baselines.markdown(pd.DataFrame(out)))
 
@@ -178,7 +178,7 @@ def write(result, detection):
     edits = [row(k, {"max_padding_bytes": k[2][0], "max_delay_ms": int(k[2][1] / 1000)})
              for k in result if k[1] == "packet edits" and k[2][0] in (0, 32, 1024) and k[2][1] in (0, 1e5, 1e6)]
     (data.ROOT / "results" / "attack.md").write_text(
-        "# Evasion\n\nMade by `python src/attack.py`. Share of detected test attack flows that stop raising an "
+        "# Evasion\n\nMade by `python src/evasion.py`. Share of detected test attack flows that stop raising an "
         f"alert, at most {PER_LABEL} per attack label, mean of {len(SEEDS)} seeds, with a 95% bootstrap interval "
         "over one-minute blocks. These are the attacks tried here; a stronger one may do better.\n\n"
         "## SimBA\n\n`epsilon` is the largest change per feature in standardised signed-log space.\n\n"

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "ids-robustness: testing an ML intrusion detector under honest splits and constrained evasion"
+type: software
+authors:
+  - family-names: Kurian
+    given-names: Nick
+repository-code: "https://github.com/nicklukekurian-web/ids-robustness"
+license: MIT

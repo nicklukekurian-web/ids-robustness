@@ -25,6 +25,6 @@ $py src/attacks.py                    # self-check and mutability table
 .venv/bin/jupyter nbconvert --to notebook --execute notebooks/01_audit.ipynb --stdout > /dev/null
 $py src/baselines.py
 $py src/controls.py                   # intervals, shuffled labels, README results table
-$py src/attack.py
-$py src/attack.py --ablation
+$py src/evasion.py
+$py src/evasion.py --ablation
 $py src/defense.py

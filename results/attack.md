@@ -1,6 +1,6 @@
 # Evasion
 
-Made by `python src/attack.py`. Share of detected test attack flows that stop raising an alert, at most 300 per attack label, mean of 3 seeds, with a 95% bootstrap interval over one-minute blocks. These are the attacks tried here; a stronger one may do better.
+Made by `python src/evasion.py`. Share of detected test attack flows that stop raising an alert, at most 300 per attack label, mean of 3 seeds, with a 95% bootstrap interval over one-minute blocks. These are the attacks tried here; a stronger one may do better.
 
 ## SimBA
 

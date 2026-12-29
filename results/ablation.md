@@ -1,6 +1,6 @@
 # Which features weaken XGBoost?
 
-Made by `python src/attack.py --ablation`. SimBA on XGBoost, same flows, 3 seeds, 95% bootstrap intervals over one-minute blocks. The table frees 3 features that Zaro's list does not.
+Made by `python src/evasion.py --ablation`. SimBA on XGBoost, same flows, 3 seeds, 95% bootstrap intervals over one-minute blocks. The table frees 3 features that Zaro's list does not.
 
 | features free | epsilon | evaded | minus Zaro list |
 |---|---|---|---|

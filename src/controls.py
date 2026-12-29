@@ -189,15 +189,19 @@ def main():
     (out / "intervals.md").write_text("# Results with intervals\n\n" + note + md(table)
                                       + "\n## Random split minus time split\n\n" + md(pd.DataFrame(gaps)))
     write_control(control)
-    update_readme(md(table[["split", "model", "pr_auc", "recall", "fpr"]]))
+    update_readme(table)
 
 
 def update_readme(table):
+    """Compact README table: PR-AUC by split and model. Everything else stays in intervals.md."""
+    short = table[table["split"] != "random"]
+    short = short.pivot(index="split", columns="model", values="pr_auc").loc[short["split"].unique(), list(models.MODELS)]
     path = data.ROOT / "README.md"
     start, end = "<!-- results -->", "<!-- /results -->"
-    block = (f"{start}\n## Results\n\n95% intervals in brackets; see [results/intervals.md](results/intervals.md) "
-             "for every metric and [the shuffled-label control](results/shuffled_labels.md). `held_out_<day>` "
-             f"tests on attacks from a day the model never trained on.\n\n{table}{end}")
+    block = (f"{start}\n## Results\n\nPR-AUC with 95% intervals. `time` tests known attacks on later traffic; "
+             "`held_out_<day>` tests on attacks from a day the model never trained on. Recall, false positive rate "
+             "and the random split are in [results/intervals.md](results/intervals.md); see also "
+             f"[the shuffled-label control](results/shuffled_labels.md).\n\n{baselines.markdown(short.reset_index())}{end}")
     text = path.read_text()
     if start in text:
         text = text[:text.index(start)] + block + text[text.index(end) + len(end):]
