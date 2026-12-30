@@ -1,12 +1,20 @@
-"""Data loading. Run this file to write row counts per file and label."""
+"""Data loading. Run this file to write row counts per file and label.
+
+IDS_DATASET=2018 switches every script to the CSE-CIC-IDS2018 sample made by sample2018.py.
+"""
+import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+DATASET = os.environ.get("IDS_DATASET", "2017")
+assert DATASET in ("2017", "2018"), DATASET
+DATA = ROOT / "data" if DATASET == "2017" else ROOT / "data" / "cicids2018"
+RESULTS = ROOT / "results" if DATASET == "2017" else ROOT / "results" / "2018"
 
 
-def row_counts(data_dir=ROOT / "data"):
+def row_counts(data_dir=DATA):
     files = sorted(data_dir.glob("*.csv"))
     if not files:
         raise SystemExit(f"No CSV files in {data_dir}; see data/README.md")
@@ -19,7 +27,7 @@ BROKEN = ["Fwd Header Length", "Bwd Header Length"]  # negative values in the so
 META = ["Label", "day", "start", "end", "y"]
 
 
-def load(data_dir=ROOT / "data"):
+def load(data_dir=DATA):
     files = sorted(data_dir.glob("*.csv"))
     if not files:
         raise SystemExit(f"No CSV files in {data_dir}; see data/README.md")
@@ -76,7 +84,7 @@ if __name__ == "__main__":
     lines += [f"| **Total** | **{totals.sum():,}** |", "", "## By label", ""]
     lines += ["| Label | " + " | ".join(by_label.columns) + " |", "|---" * (len(by_label.columns) + 1) + "|"]
     lines += [f"| {label} | " + " | ".join(f"{n:,}" for n in row) + " |" for label, row in by_label.sort_index().iterrows()]
-    out = ROOT / "results" / "row_counts.md"
+    out = RESULTS / "row_counts.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(lines) + "\n")
     print(out.read_text())

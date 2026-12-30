@@ -25,10 +25,29 @@ def random_split(df, seed=SEED):
     return pd.Series(split, index=df.index)
 
 
-def day_held_out(by_time, day, days):
-    """Train and validate on the other days (time split), test on all of one day."""
+# Some 2018 attacks ran on two days. Each pair is held out together, so the attack is really unseen.
+GROUPS_2018 = {"ssh": ["Wednesday-14-02-2018"], "dos": ["Thursday-15-02-2018"],
+               "ddos": ["Tuesday-20-02-2018", "Wednesday-21-02-2018"],
+               "web": ["Thursday-22-02-2018", "Friday-23-02-2018"],
+               "infiltration": ["Wednesday-28-02-2018", "Thursday-01-03-2018"],
+               "botnet": ["Friday-02-03-2018"]}
+
+
+def held_out_groups(df):
+    """{split name: days held out}. 2017 holds out each day that has attacks."""
+    attacks = df.loc[df["y"] == 1]
+    if data.DATASET == "2017":
+        return {day: [day] for day in sorted(attacks["day"].unique())}
+    group = attacks["day"].map({day: name for name, days in GROUPS_2018.items() for day in days})
+    assert group.notna().all() and attacks.assign(g=group).groupby("Label")["g"].nunique().eq(1).all(), \
+        "an attack label is in two held-out groups"
+    return GROUPS_2018
+
+
+def held_out(by_time, group, days):
+    """Train and validate on the other days (time split), test on all of the held-out days."""
     split = by_time.where(by_time.isin(["train", "val"]), "unused")
-    split[days == day] = "test"
+    split[days.isin(group)] = "test"
     return split
 
 
@@ -47,10 +66,10 @@ def main(sample=None):
     y = df["y"].to_numpy()
 
     splits = {"random": random_split(df), "time": by_time}
-    for day in sorted(df.loc[df["y"] == 1, "day"].unique()):
-        splits[f"held_out_{day}"] = day_held_out(by_time, day, df["day"])
+    for name, days in held_out_groups(df).items():
+        splits[f"held_out_{name}"] = held_out(by_time, days, df["day"])
 
-    preds = data.ROOT / "data" / "preds"
+    preds = data.DATA / "preds"
     preds.mkdir(exist_ok=True)
     rows, per_class = [], []
     for split_name, split in splits.items():
@@ -81,7 +100,8 @@ def main(sample=None):
         return
     note = (f"Made by `python src/baselines.py`, seed {SEED}. Alert threshold set on validation at "
             f"{models.MAX_FPR:.0%} false positive rate. Point estimates, no intervals yet.\n\n")
-    out = data.ROOT / "results"
+    out = data.RESULTS
+    out.mkdir(exist_ok=True)
     (out / "baselines.md").write_text("# Baselines\n\n" + note + markdown(pd.DataFrame(rows)))
     (out / "baselines_per_class.md").write_text("# Recall per attack label\n\n" + note + markdown(pd.DataFrame(per_class)))
 

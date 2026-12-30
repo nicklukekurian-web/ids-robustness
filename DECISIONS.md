@@ -36,3 +36,9 @@
 | 2026-12-28 | Add an unchanged-copies control, after seeing the first defense results | Extra attack rows alone can change a model | Crediting the whole change to adversarial examples |
 | 2026-12-29 | Rename attack.py to evasion.py | Too close to attacks.py | Renaming attacks.py |
 | 2026-12-29 | README shows PR-AUC per split only | The full table buried the held-out result | All metrics in README |
+| 2026-12-29 | Add random search next to HopSkipJump, settings picked on validation | HopSkipJump was weaker than SimBA on trees on validation flows, so its failure would show little | HopSkipJump alone; L2 HopSkipJump |
+| 2026-12-29 | Report any of the three attacks, on the same flows | A flow is evaded if the attacker finds one way through | Best single attack per row |
+| 2026-12-29 | 2018: 2.5% of each day, attack types under 10,000 flows kept whole | 63 million flows do not fit in memory | Full set; uniform sample that nearly erases rare attacks |
+| 2026-12-29 | 2018: hold out day pairs that share an attack | Holding out one day would leave the same attack in training | Single days, as for 2017 |
+| 2026-12-29 | 2018: keep every 2017 setting | A second test of the same pipeline, not a second round of tuning | Retuning on 2018 |
+| 2026-12-29 | Stop a HopSkipJump run after 2,000 one-flow queries in a row | ART's step search has no exit and hung the 2018 run | Time limit (not repeatable); dropping the flow |

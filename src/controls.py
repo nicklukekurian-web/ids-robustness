@@ -110,7 +110,7 @@ def shuffled_label_control(X, y, splits):
 
 
 def write_control(control):
-    (data.ROOT / "results" / "shuffled_labels.md").write_text(
+    (data.RESULTS / "shuffled_labels.md").write_text(
         "# Shuffled-label control\n\nMade by `python src/controls.py`. Training labels shuffled, test labels real, "
         "first config of each model. A PR-AUC near the attack share and ROC-AUC near 0.5 means chance.\n\n"
         + baselines.markdown(control))
@@ -129,14 +129,14 @@ def main():
     y = df["y"].to_numpy()
 
     splits = {"random": baselines.random_split(df), "time": by_time}
-    for day in sorted(df.loc[df["y"] == 1, "day"].unique()):
-        splits[f"held_out_{day}"] = baselines.day_held_out(by_time, day, df["day"])
+    for name, days in baselines.held_out_groups(df).items():
+        splits[f"held_out_{name}"] = baselines.held_out(by_time, days, df["day"])
 
     # One Scored per (split, model, seed). Seed 0 comes from baselines.py.
     runs = {}
     for split_name, split in splits.items():
         for name in models.MODELS:
-            saved = np.load(data.ROOT / "data" / "preds" / f"{split_name}_{name}.npz")
+            saved = np.load(data.DATA / "preds" / f"{split_name}_{name}.npz")
             assert np.array_equal(saved["y"], y[saved["row"]]), "predictions are stale: rerun baselines.py"
             runs[split_name, name] = [Scored(saved["row"], saved["y"], saved["score"], saved["threshold"])]
             # Only random forest is random here; the random split also changes with the seed.
@@ -184,12 +184,13 @@ def main():
             "resamples of one-minute capture blocks. The interval covers which test traffic was sampled, "
             "not the choice of threshold or training data. Logistic regression and XGBoost use one seed on the "
             "fixed splits because they have no randomness there.\n\n")
-    out = data.ROOT / "results"
+    out = data.RESULTS
     md = baselines.markdown
     (out / "intervals.md").write_text("# Results with intervals\n\n" + note + md(table)
                                       + "\n## Random split minus time split\n\n" + md(pd.DataFrame(gaps)))
     write_control(control)
-    update_readme(table)
+    if data.DATASET == "2017":
+        update_readme(table)
 
 
 def update_readme(table):

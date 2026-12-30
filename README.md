@@ -1,5 +1,9 @@
 # ids-robustness
 
+[![tests](https://github.com/nicklukekurian-web/ids-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/nicklukekurian-web/ids-robustness/actions/workflows/tests.yml)
+
+*Status, December 2026: the core study, a stronger-attack check and a second dataset are complete.*
+
 How much does a flow-based ML intrusion detector lose (a) under leakage-safe splits instead of a random split, and (b) under evasion limited to features an attacker can actually change?
 
 **Main finding: detection that looks near perfect on known attacks collapses when a whole capture day is held out.** PR-AUC with Tuesday (FTP and SSH password guessing) held out:
@@ -44,13 +48,23 @@ PR-AUC with 95% intervals. `time` tests known attacks on later traffic; `held_ou
 
 ![Share of detected attack flows that evade each model](results/evasion.png)
 
-Full tables are in [results/attack.md](results/attack.md), and the features each attacker may change are in [results/mutability.md](results/mutability.md). The attack method (SimBA) and one feature list follow [Zaro, arXiv 2611.00713](https://arxiv.org/abs/2611.00713), a preprint, run here under a time split. The match with its numbers is approximate, not exact.
+Full tables are in [results/attack.md](results/attack.md), and the features each attacker may change are in [results/mutability.md](results/mutability.md). The attack method (a SimBA-style search) and one feature list follow [Zaro, arXiv 2611.00713](https://arxiv.org/abs/2611.00713), a preprint, run here under a time split. The match with its numbers is approximate, not exact.
 
 **What the gap shows:** for the tree models, letting an attacker change every feature overstates the weakness compared with changing only what a sender controls. A padding and delay attack that recalculates the dependent features moves the tree models very little. Logistic regression is evaded under every attacker given enough budget.
 
 **What drives the XGBoost difference between the two feature lists:** mostly the initial window size, which a sender can set and Zaro's list keeps fixed ([results/ablation.md](results/ablation.md)). This shows the model relies on it, not that an attack stays functional after changing it.
 
-**What it does not show:** that any model is robust. SimBA only tries the two ends of each feature's range, so it can step over a tree's split points, and it may be a weak attack on random forest even with every feature free. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
+**SimBA understated the weakness, above all for random forest.** I added two attacks under the same feature limits ([results/stronger.md](results/stronger.md)): HopSkipJump and a random search that starts from SimBA's result and tries values inside each range. A flow counts if any of the three evades, at epsilon 0.5:
+
+| Model | Every feature: SimBA → all three | Zaro's list | My table |
+|---|---|---|---|
+| logreg | 99.6% → 99.6% | 81.8% → 81.8% | 86.1% → 86.1% |
+| random forest | 24.2% → 55.3% | 0.8% → 4.2% | 2.1% → 5.1% |
+| XGBoost | 81.7% → 87.8% | 6.8% → 9.6% | 26.6% → 36.3% |
+
+The gain comes from the random search, which also gets up to 2,000 more queries per flow. I did not test whether the extra queries, the in-between values or the several-feature changes matter most. HopSkipJump alone was mostly weaker than SimBA on XGBoost. The order of the three feature sets did not change.
+
+**What it does not show:** that any model is robust. A better attack may evade more. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
 
 ## Defense
 
@@ -58,7 +72,37 @@ Full tables are in [results/attack.md](results/attack.md), and the features each
 
 One round of adversarial training under this project's feature table ([results/defense.md](results/defense.md)). XGBoost gained against the attackers it was trained for: at epsilon 0.5 the share of attack flows still alerted rose from 73.1% to 95.1%, while adding the same flows unchanged gave 73.9%. Against padding and delay, unchanged copies alone already rose from 87.3% to 95.2% (defended: 99.8%). It did not reliably gain against an attacker free to change every feature. Logistic regression stopped being fooled by padding and delay but got worse under SimBA at several budgets. Clean PR-AUC and recall showed no measurable drop.
 
-This does not make any model robust. A stronger or adaptive attacker may do better than the attacks tried here.
+The defense was measured against SimBA and padding and delay, not against the stronger random search. This does not make any model robust.
+
+## Second dataset: CSE-CIC-IDS2018
+
+The full set has 63 million flows, so I used a 2.5% sample of each day, keeping attack types under 10,000 flows whole: 1.28 million flows after cleaning, 52,731 of them attacks. Models and settings are the same as for 2017; nothing was retuned. Full tables are in [results/2018/](results/2018/).
+
+PR-AUC with a day, or a pair of days sharing an attack, held out:
+
+| Held out | Attack share of test | Logistic regression | Random forest | XGBoost |
+|---|---|---|---|---|
+| nothing (time split) | 4.1% | 0.951 | 0.999 | 0.998 |
+| SSH brute force | 1.8% | 0.180 | 0.858 | 0.398 |
+| DoS | 7.3% | 0.086 | 0.984 | 0.970 |
+| DDoS | 13.4% | 0.877 | 0.993 | 0.958 |
+| web attacks | 0.12% | 0.005 | 0.195 | 0.071 |
+| infiltration | 0.32% | 0.007 | 0.139 | 0.023 |
+| botnet | 2.7% | 0.442 | 0.984 | 0.902 |
+
+PR-AUC depends on how rare the attacks are, so compare models within a row, not rows with each other. Random forest catches 91% of held-out web attack flows despite its low PR-AUC there, but only 37% of infiltration flows.
+
+Share of detected attack flows evaded at epsilon 0.5, by any of the three query attacks:
+
+| Model | Every feature | Zaro's list | My table | Padding and delay, largest budget |
+|---|---|---|---|---|
+| logreg | 99.8% | 99.6% | 99.8% | 99.6% |
+| random forest | 63.4% | 0.8% | 1.3% | 0.1% |
+| XGBoost | 85.6% | 35.2% | 58.2% | 2.5% |
+
+- **Same as 2017:** some unseen attacks are largely missed; a random split changes little; the tree models look weaker when every feature is free; the initial window size drives much of XGBoost's difference between the two feature lists.
+- **Different:** XGBoost is much easier to evade under both constrained lists (my table 58% against 36% on 2017). Held-out DoS, DDoS and botnet are mostly caught by the tree models.
+- **Defense:** under my table at epsilon 0.5, XGBoost still alerted on 51.2% of flows before adversarial training, 67.0% with unchanged copies and 95.0% after. Unlike 2017, logistic regression lost clean PR-AUC (0.951 to 0.912), and unchanged copies did the same.
 
 ## Related work
 

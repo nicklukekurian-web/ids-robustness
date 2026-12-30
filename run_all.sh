@@ -22,9 +22,21 @@ $py src/data.py                       # row counts
 $py src/models.py                     # self-check
 $py src/controls.py --check           # self-check
 $py src/attacks.py                    # self-check and mutability table
+$py tests/test_attacks.py
 .venv/bin/jupyter nbconvert --to notebook --execute notebooks/01_audit.ipynb --stdout > /dev/null
 $py src/baselines.py
 $py src/controls.py                   # intervals, shuffled labels, README results table
 $py src/evasion.py
 $py src/evasion.py --ablation
 $py src/defense.py
+$py src/stronger.py                   # slowest step
+
+# Second dataset, only if its zip has been downloaded (see data/README.md).
+if [ -f data/cicids2018/CSECICIDS2018_improved.zip ]; then
+    echo "7f7b6f8065a88527bcb6e1579f088e1d0480a49903c5fd7e4e907ab238344f6e  data/cicids2018/CSECICIDS2018_improved.zip" | shasum -a 256 -c
+    $py src/sample2018.py
+    for step in data attacks baselines controls evasion "evasion --ablation" defense stronger; do
+        set -- $step
+        IDS_DATASET=2018 $py src/$1.py ${2:-}
+    done
+fi

@@ -159,7 +159,7 @@ def attack_table(hits, block, counts):
 
 
 def write(clean, attacked, curves, sizes):
-    (data.ROOT / "results" / "defense.md").write_text(
+    (data.RESULTS / "defense.md").write_text(
         "# Adversarial training\n\nMade by `python src/defense.py`. One round, examples crafted under this project's "
         f"mutability table and padding and delay, {len(SEEDS)} seeds, 95% bootstrap intervals over one-minute blocks. "
         "`copies only` adds the same training flows again without changing them. A stronger or adaptive attacker may do better "
@@ -191,7 +191,7 @@ def plot(curves):
     axes[0].set_ylabel("share of attack flows still alerted")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, fontsize=9)
     fig.tight_layout(rect=(0, 0, 1, 0.92))
-    fig.savefig(data.ROOT / "results" / "defense.png", dpi=150)
+    fig.savefig(data.RESULTS / "defense.png", dpi=150)
 
 
 if __name__ == "__main__":

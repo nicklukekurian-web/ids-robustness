@@ -37,7 +37,7 @@ That leaves 1,547,639 flows, 123,825 of them attacks. Identifiers (addresses, po
 
 **Control.** Training labels are shuffled and the models retrained. Scores should fall to chance.
 
-**Attacks.** The query-only attack is SimBA, which changes one feature at a time and keeps the change if the model's attack score drops. The budget epsilon is the largest change per feature in standardised signed-log space. It runs with three feature sets: every feature; the 41 features in [Zaro's](https://arxiv.org/abs/2611.00713) list that survive my audit (a preprint); and my own table of 44 features a sender can change directly or that follow from those changes ([mutability table](../results/mutability.md)). A second attack pads every forward packet and delays it, then recalculates the dependent features. I checked the padding and delay formulas against real flows.
+**Attacks.** The query-only attack is a SimBA-style search, which changes one feature at a time and keeps the change if the model's attack score drops. The budget epsilon is the largest change per feature in standardised signed-log space. It runs with three feature sets: every feature; the 41 features in [Zaro's](https://arxiv.org/abs/2611.00713) list that survive my audit (a preprint); and my own table of 44 features a sender can change directly or that follow from those changes ([mutability table](../results/mutability.md)). Two further query-only attacks run under the same feature sets: HopSkipJump, and a random search that starts from SimBA's result, changes one to eight features at a time and tries values inside each range, for 2,000 queries. Their settings were chosen on validation flows. A packet-level attack pads every forward packet and delays it, then recalculates the dependent features. I checked the padding and delay formulas against real flows.
 
 **Defense.** Evasive copies of training attack flows, made against the undefended model with my feature table and with random padding and delay, are added as attacks. The model is retrained and the threshold reset on clean validation data. The settings were fixed before any test result was seen.
 
@@ -74,6 +74,18 @@ Intervals and smaller budgets are in [attack.md](../results/attack.md).
 
 The gap between my table and Zaro's on XGBoost comes mostly from the initial TCP window size, which mine lets the sender set. Adding only that feature to Zaro's list raises evasion from 6.8% to 23.4%; removing it from mine drops evasion to 8.2% ([ablation.md](../results/ablation.md)).
 
+#### Stronger attacks
+
+I added these after seeing the SimBA results. Share of detected test attack flows evaded at epsilon 0.5, by SimBA and then by any of the three attacks:
+
+| Model | Every feature: SimBA → all three | Zaro's list | My table |
+|---|---|---|---|
+| logreg | 99.6% → 99.6% | 81.8% → 81.8% | 86.1% → 86.1% |
+| random forest | 24.2% → 55.3% | 0.8% → 4.2% | 2.1% → 5.1% |
+| XGBoost | 81.7% → 87.8% | 6.8% → 9.6% | 26.6% → 36.3% |
+
+SimBA understated how often random forest can be evaded: with every feature free the rate more than doubles. It also understated XGBoost under my table. The ranking of the feature sets is unchanged, and random forest under either constrained set stays near 5%. The gain comes from the random search. It uses more queries than SimBA, and I did not separate that from its other differences. Intervals and smaller budgets are in [stronger.md](../results/stronger.md).
+
 ### Defense
 
 ![Defense](../results/defense.png)
@@ -104,14 +116,56 @@ All rows with intervals are in [defense.md](../results/defense.md).
 - **Random forest** already resisted the constrained attacks. It gained against the attacker free to change everything at epsilon 0.5, beyond what unchanged copies gave.
 - **Logistic regression:** the evasive examples stopped padding and delay from working, and also caused SimBA to evade more often at several budgets, including with the feature table used in training. Unchanged copies did neither. I did not test why.
 
+### Second dataset: CSE-CIC-IDS2018
+
+The full set has 63 million flows, so I used a 2.5% sample of each day, keeping attack types under 10,000 flows whole: 1.28 million flows after cleaning, 52,731 of them attacks. Models and settings are the same as for 2017; nothing was retuned. Some attacks ran on two days, so each such pair is held out together. Removing duplicates also thinned some attacks heavily, so the infiltration and web rows rest on few flows.
+
+PR-AUC on held-out attacks:
+
+| Held out | Attack share of test | Logistic regression | Random forest | XGBoost |
+|---|---|---|---|---|
+| nothing (time split) | 4.1% | 0.951 | 0.999 | 0.998 |
+| SSH brute force | 1.8% | 0.180 | 0.858 | 0.398 |
+| DoS | 7.3% | 0.086 | 0.984 | 0.970 |
+| DDoS | 13.4% | 0.877 | 0.993 | 0.958 |
+| web attacks | 0.12% | 0.005 | 0.195 | 0.071 |
+| infiltration | 0.32% | 0.007 | 0.139 | 0.023 |
+| botnet | 2.7% | 0.442 | 0.984 | 0.902 |
+
+PR-AUC falls when attacks are rare, so rows are not comparable with each other. At the alert threshold, random forest catches 91% of held-out web attack flows and 37% of infiltration flows. XGBoost catches 19% of held-out DDoS-LOIC-HTTP flows although its DDoS PR-AUC is 0.96.
+
+Share of detected attack flows evaded at epsilon 0.5 (any of the three query attacks), and by padding and delay:
+
+| Model | Every feature | Zaro's list | My table | Padding and delay, largest budget |
+|---|---|---|---|---|
+| logreg | 99.8% | 99.6% | 99.8% | 99.6% |
+| random forest | 63.4% | 0.8% | 1.3% | 0.1% |
+| XGBoost | 85.6% | 35.2% | 58.2% | 2.5% |
+
+SimBA alone reaches 18.0% on random forest with every feature free, against 63.4% with the stronger attacks, as on 2017. Under my table XGBoost is evaded more often than on 2017 (58.2% against 36.3%). Removing the initial window size from my table drops SimBA's rate against XGBoost from 48.6% to 29.2%.
+
+| Model | Attacker | Undefended | Copies only | Defended |
+|---|---|---|---|---|
+| XGBoost | my table, epsilon 0.5 | 51.2% | 67.0% | 95.0% |
+| XGBoost | every feature, epsilon 0.5 | 15.9% | 19.3% | 23.9% |
+| random forest | every feature, epsilon 0.5 | 82.0% | 88.5% | 94.3% |
+| logreg | padding and delay | 0.4% | 0.4% | 87.8% |
+| logreg | my table, epsilon 0.05 | 58.5% | 59.9% | 15.1% |
+
+The table is the share still alerted. Logistic regression again got worse under SimBA at small budgets after adversarial training, and this time it also lost clean PR-AUC (0.951 to 0.912; unchanged copies gave 0.914).
+
+With shuffled labels the tree models score 0.041 to 0.077 PR-AUC against a chance level of 0.041. HopSkipJump's step search can loop forever; 5 of 56,520 runs did and were stopped, counting only their starting point. All tables are in [results/2018](../results/2018/).
+
 ## What this does not show
 
-- **No model is shown to be robust.** SimBA only tries the two ends of each feature's range, so it can step over a tree's split points. An attack built for trees, more queries, or an attacker who adapts to the defense may do much better.
+- **No model is shown to be robust.** A simple random search already beat SimBA by a wide margin on random forest. An attack built for trees, more queries, or an attacker who adapts to the defense may do better still.
+- **The defense was not tested against the stronger attacks.** Its results are against SimBA and padding and delay only.
 - **These are changes to flow features, not to packets.** I did not rebuild traffic, check that attacks still work after editing, or check how the server would react.
 - **The packet attack is narrow.** It pads and delays evenly and adds no packets. Maximum flow inter-arrival time is approximated, and minimum, standard deviation, subflow, bulk, active and idle features are left unchanged.
 - **The defense comparison is one round with one setting**, and the unchanged-copies control was added after the first results.
-- **The test set was used more than once.** I planned to score it a single time, but it was scored again at each stage (baselines, controls, attacks, defense). Model settings and thresholds were picked on validation data only. The choice of later experiments was not blind to earlier test results: the feature ablation and the unchanged-copies control were both added after seeing them.
-- **The testbed is one lab network from 2017.** Shortcuts in how its attacks were generated would not be caught by the shuffled-label control.
+- **The test set was used more than once.** I planned to score it a single time, but it was scored again at each stage (baselines, controls, attacks, defense). Model settings and thresholds were picked on validation data only. The choice of later experiments was not blind to earlier test results: the feature ablation, the unchanged-copies control and the stronger attacks were all added after seeing them.
+- **Both testbeds are lab networks, from 2017 and 2018.** Shortcuts in how their attacks were generated would not be caught by the shuffled-label control.
+- **The 2018 results come from a sample**, with rare attacks over-represented.
 - **DoS Hulk and destination port are excluded**, so results are not directly comparable with work that keeps them.
 - **The match with Zaro is approximate.** Some settings are not stated in the preprint.
 

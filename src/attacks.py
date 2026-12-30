@@ -173,13 +173,13 @@ def check():
 
 if __name__ == "__main__":
     check()
-    header = data.pd.read_csv(sorted((data.ROOT / "data").glob("*.csv"))[0], nrows=1).assign(day="")
+    header = data.pd.read_csv(sorted(data.DATA.glob("*.csv"))[0], nrows=1).assign(day="")
     features = data.features(header)
     table = status()
     assert set(table) == set(features), (set(features) - set(table), set(table) - set(features))
     rows = [f"| {f} | {s} | {can} | {cost} |" for s, group, can, cost in GROUPS for f in group]
     counts = {s: list(table.values()).count(s) for s in ("direct", "derived", "fixed")}
-    (data.ROOT / "results" / "mutability.md").write_text(
+    (data.RESULTS / "mutability.md").write_text(
         "# Feature mutability\n\nMade by `python src/attacks.py`. Judgements, not measurements.\n\n"
         f"Direct: {counts['direct']}. Derived: {counts['derived']}. Fixed: {counts['fixed']}.\n\n"
         "| Feature | Status | Can the attacker change it? | Cost to the attack |\n|---|---|---|---|\n"
