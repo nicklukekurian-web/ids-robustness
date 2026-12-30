@@ -165,6 +165,7 @@ With shuffled labels the tree models score 0.041 to 0.077 PR-AUC against a chanc
 - **The defense comparison is one round with one setting**, and the unchanged-copies control was added after the first results.
 - **The test set was used more than once.** I planned to score it a single time, but it was scored again at each stage (baselines, controls, attacks, defense). Model settings and thresholds were picked on validation data only. The choice of later experiments was not blind to earlier test results: the feature ablation, the unchanged-copies control and the stronger attacks were all added after seeing them.
 - **Both testbeds are lab networks, from 2017 and 2018.** Shortcuts in how their attacks were generated would not be caught by the shuffled-label control.
+- **The 2018 shuffled-label control is not at chance everywhere.** Random forest on the time split averages 0.077 PR-AUC against a chance level of 0.041, almost double, with all 5 seeds above chance, and logistic regression averages 0.084 over 50 seeds ([table](../results/2018/shuffled_labels.md)). I have not explained either.
 - **The 2018 results come from a sample**, with rare attacks over-represented.
 - **DoS Hulk and destination port are excluded**, so results are not directly comparable with work that keeps them.
 - **The match with Zaro is approximate.** Some settings are not stated in the preprint.

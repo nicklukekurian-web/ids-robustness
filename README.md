@@ -64,6 +64,8 @@ Full tables are in [results/attack.md](results/attack.md), and the features each
 
 The gain comes from the random search, which also gets up to 2,000 more queries per flow. I did not test whether the extra queries, the in-between values or the several-feature changes matter most. HopSkipJump alone was mostly weaker than SimBA on XGBoost. The order of the three feature sets did not change.
 
+**With no limit on the size of a change** (HopSkipJump only, values may go as far as a benign flow's), my feature table still held random forest to 13% evaded on 2017 and 18% on 2018, but XGBoost reached 59% and 95% ("change of any size" in [results/stronger.md](results/stronger.md) and [results/2018/stronger.md](results/2018/stronger.md)).
+
 **What it does not show:** that any model is robust. A better attack may evade more. The packet attack pads and delays evenly, adds no packets, and assumes the server's replies do not change.
 
 ## Defense
@@ -115,7 +117,7 @@ Code is under the [MIT License](LICENSE). The dataset is not included and is not
 
 ## Limits
 
-- The shuffled-label control averages near chance for the tree models. Logistic regression swings widely both ways from seed to seed and its mean PR-AUC sits above chance, while its mean ROC-AUC does not. This control cannot detect shortcuts in how the testbed generated the attacks.
+- The shuffled-label control averages near chance for the tree models. Logistic regression swings widely both ways from seed to seed and its mean PR-AUC sits above chance, while its mean ROC-AUC does not. On the 2018 data it is less clean. Random forest on the time split averages 0.077 PR-AUC against a chance level of 0.041, almost double, with all 5 seeds above chance, and logistic regression averages 0.084 over 50 seeds ([table](results/2018/shuffled_labels.md)). I have not explained either. This control cannot detect shortcuts in how the testbed generated the attacks.
 - Intervals resample one-minute blocks of test traffic. Neighbouring minutes may still be correlated, so they can be too narrow.
 - Destination port is not a feature. Real detectors often use it, so these results do not describe a port-aware detector.
 - DoS Hulk is excluded (158,468 flows) because the dataset authors advise against treating it as malicious. Results are not directly comparable with work that keeps it.
