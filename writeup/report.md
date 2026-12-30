@@ -173,3 +173,23 @@ With shuffled labels the tree models score 0.041 to 0.077 PR-AUC against a chanc
 ## Reproducing
 
 Download the data as described in [data/README.md](../data/README.md) and run `./run_all.sh`. Decisions and rejected options are in [DECISIONS.md](../DECISIONS.md).
+
+## References
+
+These credit the data, methods and software used. Details were checked against each publisher, author or index record; for most, the full paper was not read.
+
+- I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization", ICISSP 2018. The original [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html) and [CSE-CIC-IDS2018](https://www.unb.ca/cic/datasets/ids-2018.html).
+- G. Engelen, V. Rimmer and W. Joosen, ["Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study"](https://intrusion-detection.distrinet-research.be/WTMC2021), IEEE Security and Privacy Workshops 2021, pp. 7-12. Errors in the original 2017 data and in CICFlowMeter.
+- L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, ["Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018"](https://intrusion-detection.distrinet-research.be/CNS2022/), IEEE CNS 2022, pp. 254-262. The improved releases of both datasets, used here.
+- L. Breiman, ["Random Forests"](https://doi.org/10.1023/A:1010933404324), Machine Learning 45(1), 2001, pp. 5-32.
+- T. Chen and C. Guestrin, ["XGBoost: A Scalable Tree Boosting System"](https://arxiv.org/abs/1603.02754), KDD 2016.
+- F. Pedregosa et al., ["Scikit-learn: Machine Learning in Python"](https://jmlr.org/papers/v12/pedregosa11a.html), JMLR 12, 2011, pp. 2825-2830. Logistic regression, random forest and metrics.
+- C. Guo, J. R. Gardner, Y. You, A. G. Wilson and K. Q. Weinberger, ["Simple Black-box Adversarial Attacks"](https://arxiv.org/abs/1905.07121), ICML 2019. SimBA.
+- J. Chen, M. I. Jordan and M. J. Wainwright, ["HopSkipJumpAttack: A Query-Efficient Decision-Based Attack"](https://arxiv.org/abs/1904.02144), arXiv 1904.02144.
+- M.-I. Nicolae et al., ["Adversarial Robustness Toolbox v1.0.0"](https://arxiv.org/abs/1807.01069), arXiv 1807.01069. The HopSkipJump implementation.
+- I. J. Goodfellow, J. Shlens and C. Szegedy, ["Explaining and Harnessing Adversarial Examples"](https://arxiv.org/abs/1412.6572), arXiv 1412.6572. Adversarial training.
+- A. Zaro, ["Adversarial Robustness Is Not Zero-Day Generalization: A Controlled Evaluation of Flow-Based Intrusion Detectors on Corrected CIC-IDS2017"](https://arxiv.org/abs/2611.00713), arXiv 2611.00713, preprint. Attack setup and one feature list.
+- C. R. Harris et al., ["Array programming with NumPy"](https://doi.org/10.1038/s41586-020-2649-2), Nature 585, 2020, pp. 357-362.
+- W. McKinney, ["Data structures for statistical computing in Python"](https://doi.org/10.25080/Majora-92bf1922-00a), Proc. 9th Python in Science Conference, 2010, pp. 56-61. pandas.
+- J. D. Hunter, ["Matplotlib: A 2D Graphics Environment"](https://doi.org/10.1109/MCSE.2007.55), Computing in Science & Engineering 9(3), 2007, pp. 90-95.
+- [Jupyter](https://jupyter.org), used for the data audit notebook.

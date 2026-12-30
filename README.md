@@ -111,6 +111,16 @@ Share of detected attack flows evaded at epsilon 0.5, by any of the three query 
 - The data is the improved CIC-IDS2017 release described on the KU Leuven DistriNet pages: [dataset errors and fixes](https://intrusion-detection.distrinet-research.be/CNS2022/CICIDS2017.html) and [download](https://intrusion-detection.distrinet-research.be/CNS2022/Dataset_Download.html).
 - [Zaro, "Adversarial Robustness Is Not Zero-Day Generalization", arXiv 2611.00713](https://arxiv.org/abs/2611.00713), a single-author preprint, holds out one attack family at a time and also finds detection falling (mean 76.2% for random forest and 40.2% for XGBoost at 1% false positive rate). That is consistent in direction with the held-out days here, but it is a different test and metric, so the numbers are not comparable.
 
+## Citations
+
+The datasets:
+
+- I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization", ICISSP 2018. The original [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html) and [CSE-CIC-IDS2018](https://www.unb.ca/cic/datasets/ids-2018.html).
+- G. Engelen, V. Rimmer and W. Joosen, ["Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study"](https://intrusion-detection.distrinet-research.be/WTMC2021), IEEE Security and Privacy Workshops 2021, pp. 7-12. Errors in the original 2017 data and in CICFlowMeter.
+- L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, ["Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018"](https://intrusion-detection.distrinet-research.be/CNS2022/), IEEE CNS 2022, pp. 254-262. The improved releases of both datasets, used here.
+
+Models, attacks and software are listed under [References in the report](writeup/report.md#references).
+
 ## License
 
 Code is under the [MIT License](LICENSE). The dataset is not included and is not covered by it: do not redistribute it, and credit its authors.
